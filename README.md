@@ -45,6 +45,26 @@
 - **命令目录**：一键唤起 `/goal` `/compact` `/permission` `/plan` `/export` `/feedback` `/model`
 - **上下文用量环**：实时显示上下文占用百分比与系统/工具/消息构成
 - 动态 placeholder：根据会话状态智能切换提示文案（含计划模式、被阻塞原因）
+- **格式工具栏可折叠**：Vditor 的格式工具栏最前面有一个折叠按钮，默认折叠；点一下展开，状态会记住
+
+### 输入框下方的文字
+
+输入框下方的统计行 / DeepSeek 余额默认**不显示**，这块区域交还给 DSH 原生的轮次、用量与缓存命中统计。想用插件自己的那套（`轮 · 步 | LLM | 工具 | 首字 · tok/s | 输入 · 输出` + 余额）可以在设置里打开。
+
+## 设置
+
+在 DSH 的「设置」里新增了一栏 **Vditor 输入框**（排在原生与其它插件各栏之后）：
+
+| 选项 | 默认 | 说明 |
+| --- | --- | --- |
+| 输入框下方显示统计与余额 | 关 | 关：保留 DSH 原生统计条；开：显示插件自绘的统计行与 DeepSeek 余额 |
+| 展开 Vditor 格式工具栏 | 关 | 关：工具栏折叠成左上角一个按钮；开：直接展开全部格式按钮 |
+
+选项即时生效、不需要重启，保存在浏览器 `localStorage` 的 `dsh.vditor.settings.v1`（与 `dsh-composer-quill`、`dsh-enter-newline` 的做法一致）。
+
+## 与其它输入框插件的兼容性
+
+`dsh-composer-quill` 的灰字补全、`dsh-windows-mcp` 的「AI 控制电脑」、`dsh-vision-router` 的粘贴判定都依赖宿主的输入框契约（`[data-composer-input]`、`[data-composer-card]` 与 `conversation.input.*` 座位槽）。本插件接管输入卡片后这些依赖会失效，因此在兼容工作完成前**建议二选一启用**。
 
 ## 安装
 
