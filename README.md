@@ -69,6 +69,7 @@
 
 - **编辑器锚点**：Vditor 的 IR 编辑根带上 `data-composer-input`，卡片外层保持 `data-composer-card`；草稿仍经宿主的 `InputActions` 双向同步，因此 quill 的灰字、Tab 接受、`Ctrl+Shift+Space` 手动请求与 vision-router 的粘贴判定都能工作。
 - **Enter 键位归属**：本机 `dsh-enter-newline` **只要处于启用状态**（不看它的"跟随 DSH"热关闭预设），Enter 系列组合键就完全归它：本插件不再对真实按键做任何处理，只把它的重放事件当键位执行（发送弦 → 提交，`Shift+Enter` 换行弦 → 交给 Vditor）。它没启用时，保持插件原本的键位：`Ctrl/Cmd+Enter` 发送、`Enter` 换行。
+- **投递语义不写死**：忙时到底走 steer 还是 queue，按 DSH 的忙时 Enter 行为设置（`busyEnter`）决定——普通回车用对应偏好、加速弦取偏好的反面，与宿主 `resolveSubmitMode` 同一套规则；不可 steer（不可续接的子代理）时一律 queue。发送按钮与 Enter 手势共用这套判断，插件不再把 queue 写死。
 - **座位补齐**：`conversation.input.left`、`input.right`、`input.activity` 与 `composer.dock` 已渲染（「AI 控制电脑」与原生统计条因此回归）。权限 / 模型 / Plan / 上下文用量仍由本插件自绘，`input.permission`、`input.model`、`input.plan` 与 `input.overlay`（斜杠/@ 菜单）暂不接管，避免重复控件与双菜单。
 - 遇到任何冲突，可以在设置里关掉「Vditor 接管输入框」一键退回原生输入框，不必卸载插件。
 
