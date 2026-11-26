@@ -57,18 +57,24 @@
 
 | 选项 | 默认 | 说明 |
 | --- | --- | --- |
+| Vditor 接管输入框 | 开 | 关：回到 DSH 原生输入框（用户消息的 Markdown 渲染仍保留），其它输入框插件完全恢复。**此项需要刷新页面生效**，设置里会给出刷新入口。 |
 | 输入框下方显示统计与余额 | 关 | 关：保留 DSH 原生统计条；开：显示插件自绘的统计行与 DeepSeek 余额 |
 | 展开 Vditor 格式工具栏 | 关 | 关：工具栏折叠成左上角一个按钮；开：直接展开全部格式按钮 |
 
-选项即时生效、不需要重启，保存在浏览器 `localStorage` 的 `dsh.vditor.settings.v1`（与 `dsh-composer-quill`、`dsh-enter-newline` 的做法一致）。
+后两项即时生效、不需要重启，三项都保存在浏览器 `localStorage` 的 `dsh.vditor.settings.v1`（与 `dsh-composer-quill`、`dsh-enter-newline` 的做法一致）。
 
 ## 与其它输入框插件的兼容性
 
-`dsh-composer-quill` 的灰字补全、`dsh-windows-mcp` 的「AI 控制电脑」、`dsh-vision-router` 的粘贴判定都依赖宿主的输入框契约（`[data-composer-input]`、`[data-composer-card]` 与 `conversation.input.*` 座位槽）。本插件接管输入卡片后这些依赖会失效，因此在兼容工作完成前**建议二选一启用**。
+接管的代价是宿主契约：`dsh-composer-quill` 的灰字补全、`dsh-enter-newline` 的 Enter 重映射、`dsh-windows-mcp` 的「AI 控制电脑」、`dsh-vision-router` 的粘贴图片判定，都依赖 `[data-composer-input]`、`[data-composer-card]` 与 `conversation.input.*` 座位槽。本插件把这套契约**还给生态**：
+
+- **编辑器锚点**：Vditor 的 IR 编辑根带上 `data-composer-input`，卡片外层保持 `data-composer-card`；草稿仍经宿主的 `InputActions` 双向同步，因此 quill 的灰字、Tab 接受、`Ctrl+Shift+Space` 手动请求与 vision-router 的粘贴判定都能工作。
+- **键位重放**：`dsh-enter-newline` 会把发送手势重放成合成 Enter（`isTrusted === false`），插件在捕获阶段接管发送弦、把 Shift+Enter 换行弦留给 Vditor，避免"按了 Ctrl+Enter 却换了行"。
+- **座位补齐**：`conversation.input.left`、`input.right`、`input.activity` 与 `composer.dock` 已渲染（「AI 控制电脑」与原生统计条因此回归）。权限 / 模型 / Plan / 上下文用量仍由本插件自绘，`input.permission`、`input.model`、`input.plan` 与 `input.overlay`（斜杠/@ 菜单）暂不接管，避免重复控件与双菜单。
+- 遇到任何冲突，可以在设置里关掉「Vditor 接管输入框」一键退回原生输入框，不必卸载插件。
 
 ## 安装
 
-> **版本要求**：DSH ≥ `0.1.2-rc.1`（`conversation.composer.bar` 重构为整个常驻输入区之后的客户端 API）。
+> **版本要求**：DSH ≥ `0.2.2-rc.5`（本次适配验证的版本：`conversation.composer.bar` 整卡接管 + `[data-composer-input]` 编辑器契约 + `conversation.input.*` 座位槽）。更早的 0.1.x 仍能装，但座位与锚点契约不完整，未做验证。
 
 ### 通过 `dsh plugin` 命令（推荐）
 
