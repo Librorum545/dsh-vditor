@@ -4,78 +4,56 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Vditor 3.11.3](https://img.shields.io/badge/Vditor-3.11.3-5c8f3e.svg)](https://github.com/Vanessa219/vditor)
 
-让 DSH 的聊天输入更顺手——用 Vditor 即时渲染输入框，把你想说的写得漂亮、看得清楚。
+**基于 DSH 原生输入框的 Markdown 增强**：输入框下方的即时预览 + 按需打开的 Vditor 编辑面板，用户消息里的公式、图表、代码块也一并渲染好。
 
-## 预览
+> 从 2.0 起本插件**不再接管输入框**。1.x 用 `conversation.composer.bar` 把整张输入卡片换成 Vditor，代价是要不断把宿主的契约补回来（编辑器锚点、`conversation.input.*` 座位、Enter 归属、busy-enter 提交语义），并且会让 `dsh-composer-quill`、`dsh-enter-newline` 这类插件失效。2.0 只注册宿主预留的座位，输入框永远是 DSH 自己的。
 
-**欢迎页**
+## 2.0 做了什么
 
-![欢迎页](https://raw.githubusercontent.com/zhy201810576/dsh-vditor/main/.pic/%E6%AC%A2%E8%BF%8E%E9%A1%B5.png)
+| 能力 | 挂在哪里 | 说明 |
+| --- | --- | --- |
+| Markdown 即时预览 | `conversation.composer.dock` | 输入框正下方，用 Vditor 的 preview 渲染当前草稿；只读，不参与提交 |
+| 编辑面板 | `conversation.input.left` 按钮 + `conversation.input.overlay` 面板 | 点「MD」打开一个 Vditor IR 编辑器；草稿经宿主的 `InputActions` 双向同步 |
+| 消息 Markdown 渲染 | `conversation.chat.node` | 用户消息里的 KaTeX / Mermaid / 代码块高亮与复制按钮（与输入框无关，1.x 就有的能力） |
+| 设置栏 | `settings.section` | 预览开关、面板里 Ctrl+Enter 的语义 |
 
-**基础功能演示**：代码块高亮、KaTeX 数学公式、Mermaid 图表
+## 使用
 
-![基础功能演示](https://raw.githubusercontent.com/zhy201810576/dsh-vditor/main/.pic/%E5%9F%BA%E7%A1%80%E5%8A%9F%E8%83%BD%E6%BC%94%E7%A4%BA.png)
+### 输入框下方的即时预览
 
-**附件路径胶囊**
+正常在 DSH 输入框里打字即可，草稿会实时渲染在下面（公式、代码块、表格、Mermaid）。预览条右上角的 `×` 关掉预览，可以在设置里再打开。
 
-![文件胶囊](https://raw.githubusercontent.com/zhy201810576/dsh-vditor/main/.pic/%E6%96%87%E4%BB%B6%E8%83%B6%E5%9B%8A.png)
+### 按需打开的编辑面板
 
-## 体验亮点
-
-### 边写边渲染的输入框
-
-- **Markdown 所见即所得**：代码块高亮、KaTeX 数学公式、Mermaid 图表即时渲染
-- **斜杠命令**：输入 `/` 快速唤起 `/goal` `/compact` `/permission` `/plan` `/export` `/feedback` `/model`，实时过滤
-- **`@` 引用文件**：输入 `@` 在工作区文件里实时搜索、一键插入，Windows 路径正确渲染
-
-### 附件与图片
-
-- **附件路径胶囊**：选择文件后以胶囊形式展示，中文文件名与 Windows 反斜杠路径均正确显示（乱码与转义问题已修复），发送时路径自动附入消息
-- **粘贴图片自动保存**：剪贴板图片直接落盘到工作区，生成路径胶囊
-
-### 更完整的消息展示
-
-- **完整 Markdown 渲染**：用户消息里的代码块带高亮、语言徽标和复制按钮，公式、图表正常显示
-- **主题自适应**：跟随亮色 / 暗色主题自动切换
-
-### 自带完整工具行
-
-- **模型选择器**：切换模型与推理等级，直接写入会话
-- **权限菜单**：切换审批 / 访问模式（含 Full access 二次确认）
-- **命令目录**：一键唤起 `/goal` `/compact` `/permission` `/plan` `/export` `/feedback` `/model`
-- **上下文用量环**：实时显示上下文占用百分比与系统/工具/消息构成
-- 动态 placeholder：根据会话状态智能切换提示文案（含计划模式、被阻塞原因）
-- **格式工具栏可折叠**：Vditor 的格式工具栏最前面有一个折叠按钮，默认折叠；点一下展开，状态会记住
-
-### 输入框下方的文字
-
-输入框下方的统计行 / DeepSeek 余额默认**不显示**，这块区域交还给 DSH 原生的轮次、用量与缓存命中统计。想用插件自己的那套（`轮 · 步 | LLM | 工具 | 首字 · tok/s | 输入 · 输出` + 余额）可以在设置里打开。
+- 工具行左侧的 **MD** 按钮打开面板；再点一次或按 `Esc` 关闭。
+- 面板里是 Vditor 的 IR 模式：边写边渲染，公式/表格/代码块即时生效。
+- 草稿与原生输入框是同一份：面板里敲的每个字都会同步回宿主草稿，关掉面板后输入框里就是刚才写的内容。
+- `Ctrl+Enter` 默认**保存并发送**；可以在设置里改成"只保存并关闭"。
+- 面板里输入 `@` 会在工作区里搜文件，选中后插入绝对路径；左下角的附件按钮可以把文件路径插入草稿；粘贴图片会落盘到工作区 `.dsh-assets/` 并插入 Markdown 图片链接。
 
 ## 设置
 
-在 DSH 的「设置」里新增了一栏 **Vditor 输入框**（排在原生与其它插件各栏之后）：
+DSH 设置里新增一栏 **Vditor Markdown**（排在原生与其它插件各栏之后）：
 
 | 选项 | 默认 | 说明 |
 | --- | --- | --- |
-| Vditor 接管输入框 | 开 | 关：回到 DSH 原生输入框（用户消息的 Markdown 渲染仍保留），其它输入框插件完全恢复。**此项需要刷新页面生效**，设置里会给出刷新入口。 |
-| 输入框下方显示统计与余额 | 关 | 关：保留 DSH 原生统计条；开：显示插件自绘的统计行与 DeepSeek 余额 |
-| 展开 Vditor 格式工具栏 | 关 | 关：工具栏折叠成左上角一个按钮；开：直接展开全部格式按钮 |
+| 输入框下方显示 Markdown 预览 | 开 | 关掉后预览条不再出现（预览条自己的 `×` 也是这个开关） |
+| 面板里 Ctrl+Enter 直接发送 | 开 | 关掉时 `Ctrl+Enter` 只保存并关闭，发送仍由输入框按钮负责 |
 
-后两项即时生效、不需要重启，三项都保存在浏览器 `localStorage` 的 `dsh.vditor.settings.v1`（与 `dsh-composer-quill`、`dsh-enter-newline` 的做法一致）。设置页底部还会显示当前的 **Enter 键位**归属，便于确认检测结果。
+两项即时生效，保存在浏览器 `localStorage` 的 `dsh.vditor.settings.v2`（与 `dsh-composer-quill`、`dsh-enter-newline` 的做法一致）。
 
 ## 与其它输入框插件的兼容性
 
-接管的代价是宿主契约：`dsh-composer-quill` 的灰字补全、`dsh-enter-newline` 的 Enter 重映射、`dsh-windows-mcp` 的「AI 控制电脑」、`dsh-vision-router` 的粘贴图片判定，都依赖 `[data-composer-input]`、`[data-composer-card]` 与 `conversation.input.*` 座位槽。本插件把这套契约**还给生态**：
+2.0 不占用 `conversation.composer.bar`，所以和本机这些插件天然共存，**不需要任何一方改代码**：
 
-- **编辑器锚点**：Vditor 的 IR 编辑根带上 `data-composer-input`，卡片外层保持 `data-composer-card`；草稿仍经宿主的 `InputActions` 双向同步，因此 quill 的灰字、Tab 接受、`Ctrl+Shift+Space` 手动请求与 vision-router 的粘贴判定都能工作。
-- **Enter 键位归属**：本机 `dsh-enter-newline` **只要处于启用状态**（不看它的"跟随 DSH"热关闭预设），Enter 系列组合键就完全归它：本插件不再对真实按键做任何处理，只把它的重放事件当键位执行（发送弦 → 提交，`Shift+Enter` 换行弦 → 交给 Vditor）。它没启用时，保持插件原本的键位：`Ctrl/Cmd+Enter` 发送、`Enter` 换行。
-- **投递语义不写死**：忙时到底走 steer 还是 queue，按 DSH 的忙时 Enter 行为设置（`busyEnter`）决定——普通回车用对应偏好、加速弦取偏好的反面，与宿主 `resolveSubmitMode` 同一套规则；不可 steer（不可续接的子代理）时一律 queue。发送按钮与 Enter 手势共用这套判断，插件不再把 queue 写死。
-- **座位补齐**：`conversation.input.left`、`input.right`、`input.activity` 与 `composer.dock` 已渲染（「AI 控制电脑」与原生统计条因此回归）。权限 / 模型 / Plan / 上下文用量仍由本插件自绘，`input.permission`、`input.model`、`input.plan` 与 `input.overlay`（斜杠/@ 菜单）暂不接管，避免重复控件与双菜单。
-- 遇到任何冲突，可以在设置里关掉「Vditor 接管输入框」一键退回原生输入框，不必卸载插件。
+- `dsh-composer-quill`：灰字补全、`Tab` 接受、`Ctrl+Shift+Space` 手动请求都作用在宿主输入框上，不受影响。
+- `dsh-enter-newline`：Enter 归属完全由它和宿主决定，本插件不拦截任何按键（只有面板**内部**的 `Ctrl+Enter` / `Esc` 归本插件）。
+- `dsh-windows-mcp`、`dsh-vision-router` 等工具行胶囊/粘贴判定：宿主座位和 `[data-composer-input]` 都还在原位。
+- 如果只想要消息渲染、不想要预览和入口，把预览关掉即可；插件没有任何路径会替换宿主输入框。
 
 ## 安装
 
-> **版本要求**：DSH ≥ `0.2.2-rc.5`（本次适配验证的版本：`conversation.composer.bar` 整卡接管 + `[data-composer-input]` 编辑器契约 + `conversation.input.*` 座位槽）。更早的 0.1.x 仍能装，但座位与锚点契约不完整，未做验证。
+> **版本要求**：DSH ≥ `0.2.2-rc.5`（验证使用的版本：`conversation.input.left` / `input.overlay` / `composer.dock` 座位与 `InputActions` 草稿接口）。
 
 ### 通过 `dsh plugin` 命令（推荐）
 
@@ -103,12 +81,13 @@ pnpm add "file:path/to/dsh-vditor"
 
 然后在 profile 的 `package.json` 的 `dsh.profile.bundles` 数组中加入 `"dsh-vditor"`，重启 DSH 生效。
 
-> **注意**：Vditor 从 `https://unpkg.com/vditor@3.11.3` 动态加载，运行时需要联网。
+> **注意**：Vditor 从 `https://unpkg.com/vditor@3.11.3` 动态加载，运行时需要联网；预览与面板都依赖它。
 
 ## 说明
 
-- 附件只引用路径、不拷贝文件内容，模型会自行读取文件。
-- 若同时启用本插件的动态（会话内）版本，会与正式版重复注册，请停用其中一个。
+- 面板只读写宿主草稿，不拷贝文件内容；`@` 搜索与附件按钮返回的是路径，模型会自己读取。
+- 粘贴的图片会落到工作区 `.dsh-assets/`，不会上传到远端。
+- 想回到 1.x 的"接管输入框"模式：checkout `1.5.0`（本仓库历史里保留着整卡实现）。1.x 的设置键 `dsh.vditor.settings.v1` 不再被读取。
 
 ## License
 

@@ -1,7 +1,7 @@
 {
   "name": "dsh-vditor",
-  "description": "Vditor IR Markdown 输入框接管 DSH 聊天输入卡片，附带附件路径胶囊、动态 placeholder 与用户消息 Markdown 渲染（KaTeX/Mermaid/代码块增强）",
-  "version": "1.5.0",
+  "description": "基于 DSH 原生输入框的 Markdown 增强：输入框下方的即时预览 + 按需打开的 Vditor 编辑面板，并把用户消息里的公式、图表、代码块渲染好",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },
